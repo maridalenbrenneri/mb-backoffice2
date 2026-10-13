@@ -5,21 +5,60 @@ import { WOO_IMPORT_ORDERS_FROM_TODAY_MINUS_DAYS } from '~/settings';
 import { WOO_API_DEFAULT_PER_PAGE, WOO_API_BASE_URL } from '../constants';
 import { WooOrderData, type WooOrder } from './types';
 
+async function parseWooJsonResponse(response: Response, context: string) {
+  const contentType = response.headers.get('content-type') || '';
+  const body = await response.text();
+  const preview = body.slice(0, 200).replace(/\s+/g, ' ').trim();
+
+  if (response.status !== 200) {
+    throw new Error(
+      `${context} failed. ${response.status} ${response.statusText}. content-type=${contentType}. body=${preview}`
+    );
+  }
+
+  if (
+    !contentType.includes('application/json') ||
+    body.trimStart().startsWith('<')
+  ) {
+    throw new Error(
+      `${context} returned non-JSON. ${response.status} ${response.statusText}. content-type=${contentType}. redirected=${response.redirected}. url=${response.url}. body=${preview}`
+    );
+  }
+
+  try {
+    return JSON.parse(body);
+  } catch (err) {
+    throw new Error(
+      `${context} JSON parse failed. content-type=${contentType}. body=${preview}. ${
+        err instanceof Error ? err.message : 'Unknown error'
+      }`
+    );
+  }
+}
+
 async function fetchPage(
   page: number = 1,
   updatedAfter: string
 ): Promise<{ nextPage: number | null; orders: WooOrder[] }> {
-  const url = `${WOO_API_BASE_URL}orders?page=${page}&per_page=${WOO_API_DEFAULT_PER_PAGE}&modified_after=${updatedAfter}&${process.env.WOO_SECRET_PARAM}`;
+  const url = `${WOO_API_BASE_URL}orders?page=${page}&per_page=${WOO_API_DEFAULT_PER_PAGE}&modified_after=${encodeURIComponent(updatedAfter)}&${process.env.WOO_SECRET_PARAM}`;
 
-  const response = await fetch(url);
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    redirect: 'manual',
+  });
 
-  if (response.status !== 200) {
+  if (response.status >= 300 && response.status < 400) {
     throw new Error(
-      `Fetch Woo orders failed. ${response.status} ${response.statusText}`
+      `Fetch Woo orders page ${page} was redirected to ${response.headers.get(
+        'location'
+      )} (${response.status})`
     );
   }
 
-  const data = await response.json();
+  const data = await parseWooJsonResponse(
+    response,
+    `Fetch Woo orders page ${page}`
+  );
 
   const validated = z.array(WooOrderData).safeParse(data);
   if (validated.success === false) {

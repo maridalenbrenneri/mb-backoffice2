@@ -22,15 +22,35 @@ export default async function orderUpdateStatus(
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
+      Accept: 'application/json',
     },
     body: JSON.stringify(data),
   });
 
-  const json = await response.json();
+  const contentType = response.headers.get('content-type') || '';
+  const body = await response.text();
+  const preview = body.slice(0, 200).replace(/\s+/g, ' ').trim();
+
+  if (!contentType.includes('application/json') || body.trimStart().startsWith('<')) {
+    return {
+      error: `Woo Update failed: non-JSON response. ${response.status} ${response.statusText}. content-type=${contentType}. body=${preview}`,
+    };
+  }
+
+  let json: { message?: string; id?: number; status?: string };
+  try {
+    json = JSON.parse(body);
+  } catch (err) {
+    return {
+      error: `Woo Update failed: JSON parse error. body=${preview}. ${
+        err instanceof Error ? err.message : 'Unknown error'
+      }`,
+    };
+  }
 
   if (response.status !== 200) {
     return {
-      error: `Woo Update failed: ${json.message}`,
+      error: `Woo Update failed: ${json.message || preview}`,
     };
   }
 
