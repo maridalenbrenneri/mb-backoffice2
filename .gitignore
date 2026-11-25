@@ -11,4 +11,3 @@ package-lock.json
 **/package-lock.json
 /prisma/data.db
 /prisma/data.db-journal
-cloud_sql_proxy
