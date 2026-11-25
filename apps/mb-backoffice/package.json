@@ -14,6 +14,9 @@
     "bcrypt",
     "@swc/core"
   ],
+  "overrides": {
+    "tar": "^7.5.23"
+  },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
