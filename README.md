@@ -1,21 +1,28 @@
-# MB Backoffice
+# MB monorepo
 
-MB Backoffice is a Node app written in Typescript using the React and Remix frameworks.
+Two apps for Maridalen Brenneri:
 
-The app was initially created based on official Remix template/example with Fly.io deployment.
+- [`apps/mb-backoffice`](apps/mb-backoffice) — internal backoffice (Remix)
+- [`apps/mb-store`](apps/mb-store) — storefront skeleton (Vite + React)
 
 Github repo: https://github.com/maridalenbrenneri/mb-backoffice2
 
 ## Development
 
-Prerequisites and setup:
+The apps are independent — install and run commands inside each app folder.
 
-- Install Node >= 20
+Prerequisites:
+
+- Install Bun >= 1.2, https://bun.sh
 - Install Fly.io command util, https://fly.io/docs/flyctl/install/
-- Run "npm install" (in repo root folder)
-- Copy .env.example => .env (in repo root folder)
 
-Run app:
+### Backoffice (port 4001)
+
+```sh
+cd apps/mb-backoffice
+cp .env.example .env   # first time
+bun install
+```
 
 1. Start database proxy:
 
@@ -28,25 +35,35 @@ fly mpg proxy w76geopdnqloplk4
 2. Run:
 
 ```sh
-  npm run dev
+bun run dev
+```
+
+### Store (port 4002)
+
+```sh
+cd apps/mb-store
+bun install
+bun run dev
 ```
 
 ## Tools and frameworks
 
-- Remix / React - Full stack client framework (https://remix.run)
-  - Material UI - UI component library (https://mui.com)
-- TypeORM - Database ORM
-- PostgresSQL - Database hosted on Fly.io (https://fly.io)
-- Fly.io - Cloud and run environment (https://fly.io)
+- Remix / React — full-stack React framework (backoffice)
+  - Material UI — UI component library (https://mui.com)
+- Vite + React — storefront skeleton
+- TypeORM — Database ORM (backoffice)
+- PostgresSQL — Database hosted on Fly.io (https://fly.io)
+- Fly.io — Cloud and run environment (https://fly.io)
 
 ## Fly.io devops and deployment
 
 Organization name: Maridalen Brenneri
 App name: mb-backoffice
 
-### Deploy app
+Deploy from the backoffice app folder:
 
 ```sh
+cd apps/mb-backoffice
 fly deploy
 ```
 
@@ -87,7 +104,7 @@ There's no "Lill-abo" in the system. Monthly and fortnighly are supported.
 
 # Jobs
 
-Jobs are REST endpoints in `app/routes/api`. They can be run from the Scheduled jobs page, and automatically from a Fly.io `cron` process (Supercronic + `crontab`, timezone Europe/Oslo).
+Jobs are REST endpoints in `apps/mb-backoffice/app/routes/api`. They can be run from the Scheduled jobs page, and automatically from a Fly.io `cron` process (Supercronic + `crontab`, timezone Europe/Oslo).
 
 After deploying a build that adds the `cron` process group, scale it once:
 
@@ -105,7 +122,7 @@ Keep `cron=1` so jobs do not run twice. Logs: `fly logs -a mb-backoffice`. Disab
 
 # Integrations
 
-Integration libs are located in app/\_libs folder. All code referencing third party API's is found here.
+Integration libs are located in `apps/mb-backoffice/app/_libs`. All code referencing third party API's is found here.
 
 ## Cargonizer
 

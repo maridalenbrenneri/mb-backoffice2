@@ -1,16 +1,16 @@
-# Docker file from Remix Jokes App example, with minor modifications
+# Deploy from this app directory:
+#   cd apps/mb-backoffice && fly deploy
 
-# base node image
-FROM node:24-bookworm-slim as base
+FROM oven/bun:1.4-debian AS base
 
-# set for base and all layer that inherit from it
-ENV NODE_ENV production
+ENV NODE_ENV=production
 
 # openssl: database connections
 # curl: supercronic install + cron job HTTP triggers
 # ca-certificates: HTTPS downloads
 # tzdata: CRON_TZ=Europe/Oslo
-RUN apt-get update && apt-get install -y openssl curl ca-certificates tzdata \
+# python3/make/g++: native modules (bcrypt)
+RUN apt-get update && apt-get install -y openssl curl ca-certificates tzdata python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
 # Latest releases: https://github.com/aptible/supercronic/releases
@@ -30,34 +30,32 @@ RUN set -eux; \
   mv "$supercronic" "/usr/local/bin/${supercronic}"; \
   ln -sf "/usr/local/bin/${supercronic}" /usr/local/bin/supercronic
 
-# Install all node_modules, including dev dependencies
-FROM base as deps
+# Install all dependencies (including dev) for build
+FROM base AS deps
 
 WORKDIR /myapp
 
-ADD package.json package-lock.json ./
-RUN npm install --production=false
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-# Setup production node_modules
-FROM base as production-deps
+# Production dependencies only
+FROM base AS production-deps
 
 WORKDIR /myapp
 
-COPY --from=deps /myapp/node_modules /myapp/node_modules
-ADD package.json package-lock.json ./
-RUN npm prune --production
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 # Build the app
-FROM base as build
+FROM base AS build
 
 WORKDIR /myapp
 
 COPY --from=deps /myapp/node_modules /myapp/node_modules
+COPY . .
+RUN bun run build
 
-ADD . .
-RUN npm run build
-
-# Finally, build the production image with minimal footprint
+# Final production image
 FROM base
 
 ENV PORT="8080"
@@ -70,9 +68,9 @@ WORKDIR /myapp
 COPY --from=production-deps /myapp/node_modules /myapp/node_modules
 COPY --from=build /myapp/build /myapp/build
 COPY --from=build /myapp/public /myapp/public
-ADD . .
+COPY . .
 RUN chmod +x /myapp/scripts/run-job.sh
 
 EXPOSE 8080
 
-CMD ["npm", "start"]
+CMD ["bun", "run", "start"]

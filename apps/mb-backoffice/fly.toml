@@ -1,4 +1,5 @@
-# fly.toml file generated for mb-backoffice on 2022-10-31T16:04:15+01:00
+# fly.toml for mb-backoffice
+# Deploy: cd apps/mb-backoffice && fly deploy
 
 app = "mb-backoffice"
 primary_region = "ams"
@@ -7,7 +8,7 @@ kill_signal = "SIGINT"
 kill_timeout = 30
 
 [processes]
-  app = "npm start"
+  app = "bun run start"
   cron = "supercronic /myapp/crontab"
 
 [env]

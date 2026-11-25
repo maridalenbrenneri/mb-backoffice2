@@ -6,11 +6,18 @@
 
   "configurations": [
     {
-      "command": "npm run dev",
-      "name": "Run npm run dev",
+      "command": "bun run dev",
+      "name": "Run mb-backoffice",
       "request": "launch",
       "type": "node-terminal",
-      "cwd": "${workspaceFolder}"
+      "cwd": "${workspaceFolder}/apps/mb-backoffice"
+    },
+    {
+      "command": "bun run dev",
+      "name": "Run mb-store",
+      "request": "launch",
+      "type": "node-terminal",
+      "cwd": "${workspaceFolder}/apps/mb-store"
     },
     {
       "name": "Attach by Process ID",
