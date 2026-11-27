@@ -3,7 +3,7 @@
 Two apps for Maridalen Brenneri:
 
 - [`apps/mb-backoffice`](apps/mb-backoffice) — internal backoffice (Remix)
-- [`apps/mb-store`](apps/mb-store) — storefront skeleton (Vite + React)
+- [`apps/mb-store`](apps/mb-store) — storefront (Remix + WooCommerce)
 
 Github repo: https://github.com/maridalenbrenneri/mb-backoffice2
 
@@ -42,15 +42,17 @@ bun run dev
 
 ```sh
 cd apps/mb-store
+cp .env.example .env   # first time — Woo REST keys + SESSION_SECRET
 bun install
 bun run dev
 ```
 
+Woo keys: WordPress admin → WooCommerce → Settings → Advanced → REST API. Customer login uses the site’s JWT Auth plugin.
+
 ## Tools and frameworks
 
-- Remix / React — full-stack React framework (backoffice)
-  - Material UI — UI component library (https://mui.com)
-- Vite + React — storefront skeleton
+- Remix / React — full-stack React (backoffice + store)
+  - Material UI — UI component library for backoffice (https://mui.com)
 - TypeORM — Database ORM (backoffice)
 - PostgresSQL — Database hosted on Fly.io (https://fly.io)
 - Fly.io — Cloud and run environment (https://fly.io)

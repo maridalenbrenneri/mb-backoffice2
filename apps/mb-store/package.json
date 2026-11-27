@@ -1,23 +1,26 @@
 {
   "name": "mb-store",
   "private": true,
-  "type": "module",
+  "sideEffects": false,
   "scripts": {
-    "dev": "vite --port 4002",
-    "build": "tsc --noEmit && vite build",
-    "start": "vite preview --port 4002",
-    "preview": "vite preview --port 4002"
+    "build": "remix build",
+    "dev": "PORT=4002 remix dev",
+    "start": "remix-serve ./build/index.js"
   },
   "dependencies": {
+    "@remix-run/node": "^2.15.3",
+    "@remix-run/react": "^2.15.3",
+    "@remix-run/serve": "^2.15.3",
+    "isbot": "^5.1.23",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@remix-run/dev": "^2.15.3",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.7.3",
-    "vite": "^6.0.11"
+    "typescript": "^5.7.3"
   },
   "packageManager": "bun@1.4.4",
   "engines": {
