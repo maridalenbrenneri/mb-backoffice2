@@ -57,7 +57,9 @@ export const updateAction = async (values: any) => {
     coffee_labelsPrinted: values.labelsPrinted === 'on',
     coffee_beanType: values.beanType as string | null,
     coffee_processType: values.processType as string | null,
-    coffee_cuppingScore: +values.cuppingScore,
+    coffee_cuppingScore: values.cuppingScore
+      ? +values.cuppingScore
+      : null,
     retailPrice: values.regularPrice as string | null,
     purchasePrice: +values.purchasePrice as number | null,
     description: values.description as string | null,

@@ -125,7 +125,9 @@ export default function UpdateProduct() {
     internalNote: loadedProduct.internalNote || '',
     beanType: loadedProduct.coffee_beanType || '',
     processType: loadedProduct.coffee_processType || 'washed',
-    cuppingScore: String(loadedProduct.coffee_cuppingScore || 0),
+    cuppingScore: loadedProduct.coffee_cuppingScore
+      ? String(loadedProduct.coffee_cuppingScore)
+      : '',
     regularPrice:
       loadedProduct.retailPrice || WOO_PRODUCT_REGULAR_PRICE_DEFAULT,
     purchasePrice: loadedProduct.purchasePrice || 0,
@@ -180,7 +182,9 @@ export default function UpdateProduct() {
     internalNote: loadedProduct.internalNote || '',
     beanType: loadedProduct.coffee_beanType || '',
     processType: loadedProduct.coffee_processType || 'washed',
-    cuppingScore: String(loadedProduct.coffee_cuppingScore || 0),
+    cuppingScore: loadedProduct.coffee_cuppingScore
+      ? String(loadedProduct.coffee_cuppingScore)
+      : '',
     regularPrice:
       loadedProduct.retailPrice || WOO_PRODUCT_REGULAR_PRICE_DEFAULT,
     purchasePrice: loadedProduct.purchasePrice || 0,
@@ -353,7 +357,9 @@ export default function UpdateProduct() {
       internalNote: loadedProduct.internalNote || '',
       beanType: loadedProduct.coffee_beanType || '',
       processType: loadedProduct.coffee_processType || 'washed',
-      cuppingScore: String(loadedProduct.coffee_cuppingScore || 0),
+      cuppingScore: loadedProduct.coffee_cuppingScore
+        ? String(loadedProduct.coffee_cuppingScore)
+        : '',
       regularPrice:
         loadedProduct.retailPrice || WOO_PRODUCT_REGULAR_PRICE_DEFAULT,
       purchasePrice: loadedProduct.purchasePrice || 0,
@@ -625,7 +631,7 @@ export default function UpdateProduct() {
             <FormControl>
               <TextField
                 name="cuppingScore"
-                label="Cupping score*"
+                label="Cupping score"
                 variant="outlined"
                 size="small"
                 value={formValues.cuppingScore}

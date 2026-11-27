@@ -21,7 +21,11 @@ export function createFullProductDescription(product: Partial<ProductEntity>) {
           )}`
         : ''
     }
-    Cuppingscore: ${product.coffee_cuppingScore || ''}
+    ${
+      product.coffee_cuppingScore
+        ? `Cuppingscore: ${product.coffee_cuppingScore}`
+        : ''
+    }
     
     ${DESCRIPTION_FOOTER}`;
 }
@@ -84,12 +88,12 @@ function validateCoffeForPublication(product: ProductEntity) {
     errors.push('Process type');
   }
 
-  if (!product.coffee_cuppingScore) {
-    errors.push('Cupping score');
-  }
-
   if (!product.description?.trim().length) {
     errors.push('Description');
+  }
+
+  if (!product.coffee_cuppingScore) {
+    warnings.push('Cupping score');
   }
 
   if (!product.coffee_beanType) {
